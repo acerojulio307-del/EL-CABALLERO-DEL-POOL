@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Caballero del Pool | Pool, Comida & Coctelería · Alta Vista, PZO</title>
+  <meta name="description" content="Bienvenido a El Caballero del Pool (Gentleman Pool Bar) en Alta Vista, Puerto Ordaz. Reserva tu mesa de pool o comida en tiempo real y pide delivery por WhatsApp." />
+  <link rel="icon" href="logo.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- SDK Oficial de Supabase v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. BARRA SUPERIOR DE INFORMACIÓN Y BADGE DE APERTURA LOS LUNES
+       ======================================================================== -->
+  <div class="top-announcement">
+    <div class="top-announcement-inner">
+      <span class="monday-badge" id="ui-aviso-lunes">
+        ★ ¡A partir del 1 de diciembre también abrimos los Lunes! (Todos los días desde las 3:00 PM)
+      </span>
+      <span class="top-info-item">
+        📍 <strong id="ui-ubicacion-top">Alta Vista, Puerto Ordaz</strong> (<span id="ui-instagram-top">@gentlmanpool.pzo</span>)
+      </span>
+      <span class="top-info-item">
+        🕒 <span id="ui-horario-top">Martes a Domingo a partir de las 3:00 PM</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. BARRA DE NAVEGACIÓN PRINCIPAL (UNA SOLA VISTA)
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#inicio" class="brand-logo" data-go-page="inicio">
+        <div class="brand-crest" aria-hidden="true" style="overflow: hidden; padding: 0;">
+          <img src="logo.jpg" alt="El Caballero del Pool" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-title" id="ui-brand-title">EL CABALLERO DEL POOL</span>
+          <span class="brand-subtitle">Gentleman Pool Bar · PZO</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación Principal">
+        <button type="button" class="nav-link active" data-go-page="inicio">Inicio</button>
+        <button type="button" class="nav-link" data-go-page="pool">🎱 Mesas de Pool</button>
+        <button type="button" class="nav-link" data-go-page="comida">🍽️ Mesas de Comida</button>
+        <button type="button" class="nav-link" data-go-page="menu">🍔 Menú &amp; Delivery</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="pool-rate-pill" title="Tarifa por hora de mesa de pool">
+          🎱 Hora de Pool: <strong id="ui-nav-pool-rate">$6.99</strong>
+        </div>
+        <button type="button" class="btn-cart-nav" id="btn-open-cart" aria-label="Abrir carrito de pedido">
+          <span>🛒 Pedido</span>
+          <span class="cart-count-badge" id="ui-cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       3. HERO SECTION: BIENVENIDA E IDENTIDAD DEL LOCAL
+       ======================================================================== -->
+  <section id="inicio" class="hero-section">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span>✦ Gentleman Pool Bar · Alta Vista, Puerto Ordaz</span>
+          </div>
+          <h1 class="hero-title" id="ui-hero-welcome">
+            Bienvenido a <span>El Caballero del Pool</span> — Pool, Comida &amp; Coctelería
+          </h1>
+          <p class="hero-subtitle">
+            Vive la experiencia de billar más exclusiva de Puerto Ordaz. Selecciona tu mesa de pool o comida en nuestro mapa interactivo en vivo o pide nuestras hamburguesas, platos fuertes y entradas con envío por WhatsApp.
+          </p>
+
+          <div class="hero-badges-wrap">
+            <div class="info-glass-card">
+              <div class="info-glass-icon">📍</div>
+              <div class="info-glass-text">
+                <small>Ubicación</small>
+                <strong id="ui-hero-ubicacion">Alta Vista, Puerto Ordaz</strong>
+              </div>
+            </div>
+            <div class="info-glass-card">
+              <div class="info-glass-icon">🕒</div>
+              <div class="info-glass-text">
+                <small>Horario Oficial</small>
+                <strong id="ui-hero-horario">Martes a Domingo desde las 3:00 PM</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-cta-group">
+            <button type="button" class="btn-gold" data-go-page="pool">
+              🎱 Reservar Mesa de Pool
+            </button>
+            <button type="button" class="btn-outline-gold" data-go-page="comida">
+              🍽️ Reservar Mesa de Comida
+            </button>
+            <button type="button" class="btn-outline-gold" data-go-page="menu">
+              🍔 Ver Menú &amp; Delivery
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta Derecha: Tarifa de Pool + Aviso Lunes + Aviso IVA -->
+        <aside class="hero-feature-panel">
+          <span class="section-tag">TARIFA DESTACADA</span>
+          <h2 style="font-family: var(--font-display); font-size: 1.25rem; color: var(--text-white);">
+            Arena Profesional de Billar
+          </h2>
+          <div class="pool-price-spotlight">
+            <span class="pool-price-big" id="ui-hero-pool-price">$6.99</span>
+            <span class="pool-price-unit">/ Hora de Pool <small id="ui-hero-pool-ref" style="color: var(--text-dim);">(Ref. $7.00)</small></span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-light);">
+            Mesas profesionales iluminadas, ambiente climatizado, atención en mesa y coctelería de autor.
+          </p>
+
+          <div class="monday-highlight-box">
+            <span>📅</span>
+            <span id="ui-hero-monday-box">
+              ¡A partir del 1 de diciembre también abrimos los Lunes! (Todos los días desde las 3:00 PM)
+            </span>
+          </div>
+
+          <div class="tax-notice-banner">
+            <span>✔</span>
+            <span id="ui-hero-tax-notice">
+              Todos los precios incluyen IVA y no cobramos el 10% de servicio
+            </span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       4. SISTEMA VISUAL DE MESAS Y RESERVAS EN TIEMPO REAL (ESTILO CINEX)
+       ======================================================================== -->
+  <section id="reservas" class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <div style="margin-bottom: 10px;">
+          <button type="button" class="btn-outline-gold" data-go-page="inicio" style="padding: 6px 14px; font-size: 0.78rem;">
+            ← Volver al Inicio
+          </button>
+        </div>
+        <span class="section-tag" id="ui-reservas-page-tag">RESERVAS EN VIVO · MESAS DE POOL</span>
+        <h2 class="section-title" id="ui-reservas-page-title">🎱 Reserva tu Mesa de Pool</h2>
+        <div class="gold-divider"><div class="gold-diamond"></div></div>
+        <p class="section-desc" id="ui-reservas-page-desc">
+          Consulta disponibilidad instantánea por fecha y hora exacta de llegada. Para reservar mesas de Pool se requiere abonar el 50%.
+        </p>
+      </div>
+
+      <!-- Barra de Controles de Zona, Fecha y Hora Exacta de Llegada -->
+      <div class="booking-controls-bar">
+        <div class="booking-tabs-row">
+          <div class="zone-tabs" role="tablist" aria-label="Zonas de Mesas">
+            <button type="button" class="zone-tab-btn active" id="tab-zona-pool" data-zona="pool">
+              🎱 Mesas de Pool (P1 - P6)
+            </button>
+            <button type="button" class="zone-tab-btn" id="tab-zona-comida" data-zona="comida">
+              🍽️ Mesas de Comida (M1 - M8)
+            </button>
+          </div>
+
+          <div class="map-legend" aria-label="Leyenda de colores del mapa">
+            <span class="legend-item"><span class="legend-dot green"></span> 🟢 Disponible</span>
+            <span class="legend-item"><span class="legend-dot red"></span> 🔴 Reservada / Ocupada</span>
+            <span class="legend-item"><span class="legend-dot gold"></span> 🟡 Tu Selección</span>
+          </div>
+        </div>
+
+        <div class="booking-filters-grid">
+          <div class="form-field">
+            <label for="reserva-fecha">1. Fecha de tu Visita</label>
+            <input type="date" id="reserva-fecha" class="input-control" />
+          </div>
+
+          <div class="form-field">
+            <label for="reserva-hora-llegada">2. Hora Exacta de Llegada (Desde 3:00 PM)</label>
+            <select id="reserva-hora-llegada" class="select-control"></select>
+          </div>
+
+          <!-- Selector de horas de juego: visible cuando se está en la pestaña Mesas de Pool -->
+          <div class="form-field" id="field-duracion-pool">
+            <label for="reserva-duracion-pool">3. ¿Cuántas horas deseas jugar Pool?</label>
+            <select id="reserva-duracion-pool" class="select-control">
+              <option value="1">1 Hora de Pool</option>
+              <option value="2" selected>2 Horas de Pool</option>
+              <option value="3">3 Horas de Pool</option>
+              <option value="4">4 Horas de Pool</option>
+              <option value="5">5 Horas de Pool</option>
+              <option value="6">6 Horas de Pool</option>
+            </select>
+          </div>
+
+          <!-- Indicador fijo de 2 horas: visible cuando se está en la pestaña Mesas de Comida -->
+          <div class="form-field" id="field-duracion-comida" style="display: none;">
+            <label>3. Duración Asignada (Mesas de Comida)</label>
+            <div class="input-control" style="background: rgba(212,175,55,0.08); border-color: var(--gold-border); color: var(--gold-bright); font-weight: 700;">
+              ⏱️ <span id="ui-comida-horas-fijas">2</span> Horas Fijas Automáticas
+            </div>
+          </div>
+        </div>
+
+        <div class="arrival-punctual-notice">
+          <span>
+            ⚠️ <strong>Selecciona tu hora exacta de llegada. Te esperamos puntual a esa hora.</strong>
+          </span>
+          <span id="ui-rango-calculado-preview" style="font-size: 0.82rem; color: var(--gold-bright); font-weight: 700;">
+            Bloqueo estimado: 7:00 PM a 9:00 PM
+          </span>
+        </div>
+
+        <!-- Aviso claro para activar notificaciones de confirmación de reserva en el teléfono -->
+        <div id="banner-notificaciones-cliente" style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 10px 14px; font-size: 0.82rem; color: #E0F2FE;">
+          <span id="texto-notif-cliente">
+            🔔 <strong>¿Quieres recibir aviso en tu teléfono cuando el administrador acepte o rechace tu mesa?</strong> Activa las notificaciones del navegador aquí.
+          </span>
+          <button type="button" id="btn-activar-notif-cliente" class="btn-outline-gold" style="padding: 6px 14px; font-size: 0.78rem; border-radius: 999px;">
+            🔔 Activar Notificaciones
+          </button>
+        </div>
+      </div>
+
+      <!-- Escenario Principal: Mapa SVG Interactivo + Tarjeta de Confirmación -->
+      <div class="cinema-booking-layout">
+        <!-- MAPA VISUAL SVG -->
+        <div class="floor-plan-stage">
+          <div class="stage-header-bar">
+            <div class="stage-zone-title" id="ui-stage-title">
+              🎱 Arena de Billar · Mesas de Pool (P1 - P6)
+            </div>
+            <div class="live-indicator">
+              <span class="pulse-dot"></span>
+              <span id="ui-realtime-status-label">Tiempo Real Activo</span>
+            </div>
+          </div>
+
+          <div class="svg-map-container" id="svg-floor-wrapper">
+            <!-- El SVG estilizado se renderiza dinámicamente en app.js -->
+          </div>
+
+          <!-- Selección de mesas más grande y cómoda exclusivamente en celulares -->
+          <div class="mobile-tables-grid" id="mobile-tables-grid">
+            <!-- Renderizado por app.js -->
+          </div>
+
+          <p style="margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); text-align: center;">
+            Haz clic sobre cualquier mesa en <strong style="color: var(--table-green);">verde (Disponible)</strong> para seleccionarla. Las mesas en <strong style="color: var(--table-red);">rojo</strong> están ocupadas en ese horario y se liberan automáticamente a verde al cumplirse su hora tope.
+          </p>
+        </div>
+
+        <!-- PANEL LATERAL DE RESERVA -->
+        <aside class="booking-side-card">
+          <div class="booking-side-header">
+            <h3>Confirmar Reserva de Mesa</h3>
+            <p style="font-size: 0.82rem; color: var(--text-muted);">
+              Completa tus datos para bloquear la mesa seleccionada al instante.
+            </p>
+          </div>
+
+          <div id="booking-empty-prompt" style="padding: 24px 12px; text-align: center; background: var(--bg-deep); border-radius: var(--radius-md); border: 1px dashed var(--gold-border); margin-bottom: 14px;">
+            <div style="font-size: 2rem; margin-bottom: 8px;">👆</div>
+            <strong style="color: var(--gold-bright); display: block; margin-bottom: 4px;">Selecciona una mesa verde en el plano</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">
+              Haz clic en una mesa disponible (M1-M8 o P1-P6) para cargar tu reserva.
+            </span>
+          </div>
+
+          <div id="booking-active-details" style="display: none;">
+            <div class="selected-table-banner">
+              <div>
+                <small style="color: #86EFAC; font-weight: 700; text-transform: uppercase; font-size: 0.72rem;" id="ui-sel-table-zone">MESA DISPONIBLE</small>
+                <h4 style="font-size: 1.05rem; color: var(--text-white);" id="ui-sel-table-name">Mesa Pool Pro P1</h4>
+                <span style="font-size: 0.79rem; color: var(--text-muted);" id="ui-sel-table-cap">Capacidad: 4 personas</span>
+              </div>
+              <div class="selected-table-code" id="ui-sel-table-code">P1</div>
+            </div>
+
+            <div class="time-window-box">
+              <div class="time-window-row">
+                <span style="color: var(--text-muted);">Fecha:</span>
+                <strong id="ui-resumen-fecha">-</strong>
+              </div>
+              <div class="time-window-row">
+                <span style="color: var(--text-muted);">Hora Exacta de Llegada:</span>
+                <strong style="color: var(--gold-bright);" id="ui-resumen-llegada">-</strong>
+              </div>
+              <div class="time-window-row">
+                <span style="color: var(--text-muted);">Duración / Bloqueo en Rojo:</span>
+                <strong id="ui-resumen-duracion">-</strong>
+              </div>
+              <div class="time-window-row">
+                <span style="color: var(--text-muted);">Liberación automática a Verde:</span>
+                <strong style="color: var(--table-green);" id="ui-resumen-salida">-</strong>
+              </div>
+            </div>
+
+            <!-- Tarjeta de cálculo de tarifa exclusiva para Mesas de Pool (incluye abono 50%) -->
+            <div class="pool-estimate-card" id="ui-pool-price-box">
+              <div class="pool-estimate-total">
+                <span style="font-size: 0.82rem; color: var(--text-light);">Monto Estimado de Pool:</span>
+                <strong id="ui-resumen-monto-pool">$13.98</strong>
+              </div>
+              <div class="pool-estimate-total" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(245, 197, 66, 0.35);">
+                <span style="font-size: 0.82rem; color: #FDE047; font-weight: 700;">💳 Abono para Reservar (50%):</span>
+                <strong id="ui-resumen-abono-pool" style="color: #22C55E;">$6.99</strong>
+              </div>
+              <p class="pool-extend-note" style="margin-top: 8px;">
+                📌 <strong>Política de Mesas de Pool:</strong> Para confirmar tu reserva debes abonar el <strong>50%</strong> del monto estimado. <em>Si deseas jugar más tiempo en el local, puedes extender y pagarlo directamente allá.</em>
+              </p>
+            </div>
+          </div>
+
+          <form id="form-reserva-mesa" class="booking-form-stack">
+            <div class="form-field">
+              <label for="cliente-nombre">Tu Nombre y Apellido *</label>
+              <input type="text" id="cliente-nombre" class="input-control" placeholder="Ej: Carlos Mendoza" required />
+            </div>
+
+            <div class="form-field">
+              <label for="cliente-telefono">Teléfono / WhatsApp *</label>
+              <input type="tel" id="cliente-telefono" class="input-control" placeholder="Ej: 0424 123 4567" required />
+            </div>
+
+            <div class="form-field">
+              <label for="cliente-personas">Cantidad de Personas</label>
+              <select id="cliente-personas" class="select-control">
+                <option value="2">2 Personas</option>
+                <option value="3">3 Personas</option>
+                <option value="4" selected>4 Personas</option>
+                <option value="5">5 Personas</option>
+                <option value="6">6 Personas</option>
+                <option value="8">7 - 8 Personas</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="cliente-notas">Nota Opcional</label>
+              <input type="text" id="cliente-notas" class="input-control" placeholder="Ej: Cumpleaños, cerca de pantalla..." />
+            </div>
+
+            <button type="submit" class="btn-gold" id="btn-submit-reserva" style="width: 100%; margin-top: 4px;">
+              🔒 Confirmar y Bloquear Mesa Ahora
+            </button>
+
+            <button type="button" class="btn-whatsapp-green" id="btn-whatsapp-reserva-pool" style="width: 100%;">
+              💬 Confirmar / Consultar Reserva por WhatsApp
+            </button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. CATÁLOGO DIGITAL Y DELIVERY POR WHATSAPP
+       ======================================================================== -->
+  <section id="menu" class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">CARTA GASTRONÓMICA &amp; BAR</span>
+        <h2 class="section-title">Menú Digital &amp; Delivery por WhatsApp</h2>
+        <div class="gold-divider"><div class="gold-diamond"></div></div>
+        <p class="section-desc" id="ui-menu-iva-notice">
+          Todos los precios incluyen IVA y no cobramos el 10% de servicio.
+        </p>
+      </div>
+
+      <!-- Avisos claros de reglas de Delivery vs Solo Consumo en Local -->
+      <div class="menu-rules-strip">
+        <div class="rule-strip-card delivery-ok">
+          <span style="font-size: 1.35rem;">🛵</span>
+          <div>
+            <strong style="color: #86EFAC; display: block;">Disponibles para Delivery y Retiro</strong>
+            <span style="color: var(--text-muted);">Toda nuestra Comida (Hamburguesas, Platos Fuertes, Perros, Entradas) y Bebidas Selladas (Refresco de lata, Agua, Jugo Yukery y Malta).</span>
+          </div>
+        </div>
+        <div class="rule-strip-card local-only">
+          <span style="font-size: 1.35rem;">🍸</span>
+          <div>
+            <strong style="color: var(--gold-bright); display: block;">Bar &amp; Coctelería: Solo Consumo en Local</strong>
+            <span style="color: var(--text-muted);">Cócteles, Nestea, Nescafé, Jugos naturales preparados, Cervezas, Tobos y Licores se sirven exclusivamente en nuestras mesas.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buscador y Filtro de Modalidad -->
+      <div class="menu-toolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="menu-search-input" placeholder="Buscar hamburguesa, malta, tequeños, mojito..." aria-label="Buscar en el menú" />
+        </div>
+
+        <div class="delivery-filter-pills">
+          <button type="button" class="filter-mode-btn active" data-mode="all">Todo el Catálogo</button>
+          <button type="button" class="filter-mode-btn" data-mode="delivery">🛵 Solo Aptos para Delivery</button>
+          <button type="button" class="filter-mode-btn" data-mode="local">🍸 Solo Consumo en Local</button>
+        </div>
+      </div>
+
+      <!-- Chips de Categorías -->
+      <div class="category-chips-scroll" id="category-chips-container" role="tablist">
+        <!-- Renderizado por app.js -->
+      </div>
+
+      <!-- Grilla de Productos del Menú -->
+      <div class="menu-grid" id="menu-products-grid">
+        <!-- Renderizado por app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       6. PIE DE PÁGINA (FOOTER)
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4 id="ui-footer-nombre">EL CABALLERO DEL POOL</h4>
+          <p style="margin-bottom: 10px;" id="ui-footer-welcome">
+            Bienvenido a El Caballero del Pool — Pool, Comida &amp; Coctelería.
+          </p>
+          <p style="color: var(--gold-bright); font-weight: 700;" id="ui-footer-iva">
+            ✔ Todos los precios incluyen IVA y no cobramos el 10% de servicio.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Ubicación y Contacto</h4>
+          <p>📍 <span id="ui-footer-ubicacion">Alta Vista, Puerto Ordaz, Estado Bolívar, Venezuela</span></p>
+          <p>📸 Instagram: <strong style="color: var(--text-white);" id="ui-footer-instagram">@gentlmanpool.pzo</strong></p>
+          <p>💬 WhatsApp Delivery y Reservas: <strong style="color: var(--gold-bright);" id="ui-footer-whatsapp">+58 424 890 1496</strong></p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Horario y Tarifas</h4>
+          <p>🕒 <span id="ui-footer-horario">Martes a Domingo a partir de las 3:00 PM</span></p>
+          <p style="color: #FEF08A; font-weight: 700; margin-top: 6px;" id="ui-footer-lunes">
+            ★ ¡A partir del 1 de diciembre también abrimos los Lunes! (Todos los días desde las 3:00 PM)
+          </p>
+          <p style="margin-top: 8px;">
+            🎱 Hora de Pool: <strong style="color: var(--table-green);" id="ui-footer-pool-rate">$6.99</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px;">
+        <span>© 2026 El Caballero del Pool (Gentleman Pool Bar) · Alta Vista, Puerto Ordaz</span>
+        <span style="opacity: 0.4;">|</span>
+        <button type="button" id="btn-open-privacidad" style="background: transparent; border: none; color: var(--gold-bright); font-weight: 700; font-size: 0.84rem; cursor: pointer; text-decoration: underline; padding: 0;">
+          🔒 Políticas de Privacidad
+        </button>
+        <span style="opacity: 0.4;">|</span>
+        <a href="https://acerojulio307-del.github.io/ADMIN-CABALLERO-DEL-POOL/" style="color: var(--gold-primary); text-decoration: none; font-weight: 700;">Acceso Panel Administrador →</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       7. BOTÓN FLOTANTE Y DRAWER DEL CARRITO DE DELIVERY POR WHATSAPP
+       ======================================================================== -->
+  <button type="button" class="floating-cart-fab" id="btn-fab-cart" style="display: none;">
+    <span>🛵 Tu Pedido</span>
+    <span class="cart-count-badge" id="ui-fab-count">0</span>
+    <span id="ui-fab-total">$0.00</span>
+  </button>
+
+  <div class="cart-drawer-backdrop" id="cart-drawer-backdrop" aria-hidden="true">
+    <aside class="cart-drawer" aria-label="Carrito de Pedido por WhatsApp">
+      <div class="cart-drawer-header">
+        <h3>🛵 Pedido por WhatsApp</h3>
+        <button type="button" class="btn-icon-close" id="btn-close-cart" aria-label="Cerrar carrito">✕</button>
+      </div>
+
+      <div class="cart-drawer-body">
+        <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 8px; padding: 10px 12px; font-size: 0.78rem; color: #BBF7D0; margin-bottom: 14px;">
+          ✔ Solo comida y bebidas selladas (refresco de lata, agua, jugo Yukery y malta) están habilitadas para envío o retiro. Todos los precios incluyen IVA.
+        </div>
+
+        <div id="cart-items-container">
+          <!-- Ítems del carrito -->
+        </div>
+
+        <div style="margin-top: 18px;">
+          <label style="font-size: 0.78rem; font-weight: 700; color: var(--gold-bright); text-transform: uppercase;">
+            Modalidad de Entrega
+          </label>
+          <div class="delivery-mode-selector">
+            <div class="mode-radio-card active" data-entrega="delivery" id="mode-card-delivery">
+              🛵 Delivery<br /><small style="font-weight: 500; opacity: 0.85;">(Consultar disponibilidad)</small>
+            </div>
+            <div class="mode-radio-card" data-entrega="retiro" id="mode-card-retiro">
+              🏪 Retiro en Local<br /><small style="font-weight: 500; opacity: 0.85;">(Alta Vista, PZO)</small>
+            </div>
+          </div>
+
+          <div class="booking-form-stack">
+            <div class="form-field">
+              <label for="cart-cliente-nombre">Tu Nombre *</label>
+              <input type="text" id="cart-cliente-nombre" class="input-control" placeholder="Ej: Andrea Salazar" />
+            </div>
+
+            <div class="form-field">
+              <label for="cart-cliente-telefono">Tu Teléfono / WhatsApp *</label>
+              <input type="tel" id="cart-cliente-telefono" class="input-control" placeholder="Ej: 0424 123 4567" />
+            </div>
+
+            <div class="form-field" id="cart-direccion-group">
+              <label for="cart-cliente-direccion">Dirección / Zona en Puerto Ordaz *</label>
+              <input type="text" id="cart-cliente-direccion" class="input-control" placeholder="Ej: Alta Vista Sur, Residencias..." />
+            </div>
+
+            <div class="form-field">
+              <label for="cart-cliente-notas">Notas del Pedido (Salsas, indicaciones)</label>
+              <input type="text" id="cart-cliente-notas" class="input-control" placeholder="Ej: Sin cebolla, malta bien fría..." />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cart-drawer-footer">
+        <div class="cart-total-row">
+          <span>Subtotal Estimado (IVA incluido):</span>
+          <strong id="ui-cart-subtotal">$0.00</strong>
+        </div>
+        <button type="button" class="btn-gold" id="btn-send-whatsapp-order" style="width: 100%;">
+          💬 Enviar Pedido por WhatsApp
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal de Seguimiento y Verificación en Tiempo Real de Reserva -->
+  <div class="modal-backdrop" id="modal-estado-reserva" aria-hidden="true">
+    <div class="modal-card" style="max-width: 460px; text-align: center;">
+      <div style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-icon-close" id="btn-close-estado-reserva" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="estado-reserva-icono" style="width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 2rem; background: rgba(245, 197, 66, 0.14); border: 2px solid var(--gold-bright);">
+        ⏳
+      </div>
+
+      <span class="section-tag" id="estado-reserva-tag">SOLICITUD EN REVISIÓN</span>
+      <h3 id="estado-reserva-titulo" style="font-family: var(--font-display); font-size: 1.35rem; color: var(--gold-bright); margin-bottom: 8px;">
+        Esperando confirmación del administrador
+      </h3>
+      <p id="estado-reserva-mensaje" style="font-size: 0.88rem; color: var(--text-light); margin-bottom: 16px;">
+        Tu solicitud fue enviada al administrador. En cuanto sea aceptada recibirás la verificación automáticamente aquí.
+      </p>
+
+      <div id="estado-reserva-detalle" style="text-align: left; background: var(--bg-deep); border: 1px solid var(--gold-border); border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <!-- Detalles dinámicos -->
+      </div>
+
+      <div id="estado-reserva-contacto" style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; color: #BBF7D0; margin-bottom: 10px;">
+        📞 Si deseas más información, comunícate al: <strong id="estado-reserva-telefono-local" style="color: #FFFFFF;">+58 424 890 1496</strong>
+      </div>
+
+      <div id="estado-reserva-notif-box" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 10px 12px; font-size: 0.79rem; color: #E0F2FE; margin-bottom: 14px;">
+        📲 <strong>Recibe el aviso en tu teléfono:</strong> si le das a <em>"Entendido"</em> mientras esperas, activa las notificaciones para avisarte apenas el administrador acepte o rechace tu mesa.
+        <button type="button" id="btn-activar-notif-modal" class="btn-outline-gold" style="width: 100%; margin-top: 8px; padding: 7px 12px; font-size: 0.8rem;">
+          🔔 Activar Notificaciones en mi Teléfono
+        </button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-green" id="btn-estado-reserva-wa" style="width: 100%; justify-content: center; text-decoration: none;">
+          💬 Comunicarse por WhatsApp
+        </a>
+        <button type="button" class="btn-outline-gold" id="btn-ok-estado-reserva" style="width: 100%;">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicador flotante cuando el cliente dio "Entendido" y su reserva sigue esperando confirmación -->
+  <button type="button" id="pill-reserva-pendiente" style="display: none; position: fixed; left: 16px; bottom: 20px; z-index: 900; background: linear-gradient(135deg, #1a1506, #2b2108); color: var(--gold-bright); border: 1.5px solid var(--gold-bright); border-radius: 999px; padding: 10px 16px; font-size: 0.82rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.65); align-items: center; gap: 8px;">
+    <span>⏳</span>
+    <span id="pill-reserva-pendiente-texto">Esperando confirmación de mesa...</span>
+  </button>
+
+  <!-- Modal de Políticas de Privacidad (Solo en el Catálogo Público) -->
+  <div class="modal-backdrop" id="modal-privacidad" aria-hidden="true">
+    <div class="modal-card" style="max-width: 620px; max-height: 86vh; overflow-y: auto; text-align: left;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;">
+        <div>
+          <span class="section-tag">DOCUMENTO LEGAL</span>
+          <h3 style="font-family: var(--font-display); font-size: 1.3rem; color: var(--gold-bright); margin: 0;">
+            🔒 Políticas de Privacidad
+          </h3>
+        </div>
+        <button type="button" class="btn-icon-close" id="btn-close-privacidad" aria-label="Cerrar políticas">✕</button>
+      </div>
+
+      <div style="font-size: 0.86rem; color: var(--text-light); display: flex; flex-direction: column; gap: 12px; line-height: 1.6;">
+        <p>
+          En <strong>El Caballero del Pool (Gentleman Pool Bar)</strong>, ubicado en Alta Vista, Puerto Ordaz, respetamos tu privacidad y protegemos los datos personales que nos proporcionas al utilizar nuestro catálogo digital, sistema de reservas en vivo y servicio de pedidos por WhatsApp.
+        </p>
+
+        <div>
+          <strong style="color: var(--gold-bright); display: block; margin-bottom: 3px;">1. Datos que recopilamos</strong>
+          <p style="color: var(--text-muted); margin: 0;">
+            Únicamente solicitamos los datos necesarios para atender tu solicitud: nombre y apellido, número de teléfono/WhatsApp, cantidad de personas, horario de reserva y, en caso de pedidos por delivery, tu dirección o zona de entrega en Puerto Ordaz.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color: var(--gold-bright); display: block; margin-bottom: 3px;">2. Finalidad del uso de la información</strong>
+          <p style="color: var(--text-muted); margin: 0;">
+            Tus datos se utilizan exclusivamente para gestionar y confirmar reservas de mesas (Pool y Comida), coordinar entregas o retiros de pedidos del menú, comunicarnos contigo por WhatsApp y mejorar la atención en nuestro local. No vendemos, alquilamos ni compartimos tu información con terceros ajenos a la operación del local.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color: var(--gold-bright); display: block; margin-bottom: 3px;">3. Notificaciones en tu navegador o teléfono</strong>
+          <p style="color: var(--text-muted); margin: 0;">
+            Puedes activar opcionalmente las notificaciones de tu navegador/dispositivo para recibir avisos automáticos cuando nuestro administrador acepte o rechace tu solicitud de mesa. Puedes revocar este permiso en cualquier momento desde la configuración de tu navegador.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color: var(--gold-bright); display: block; margin-bottom: 3px;">4. Política de Reservas de Pool (Abono 50%)</strong>
+          <p style="color: var(--text-muted); margin: 0;">
+            Las reservas de mesas de Pool requieren un abono del 50% del monto estimado para su confirmación definitiva. Las mesas de Comida no requieren abono y tienen una duración fija estándar de 2 horas. Al cumplirse el horario reservado, la mesa se libera automáticamente.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color: var(--gold-bright); display: block; margin-bottom: 3px;">5. Almacenamiento local y contacto</strong>
+          <p style="color: var(--text-muted); margin: 0;">
+            Utilizamos almacenamiento local del navegador únicamente para conservar los productos de tu carrito y el estado de tu solicitud de reserva activa. Si deseas solicitar la eliminación de tus datos o tienes alguna duda, contáctanos por WhatsApp al <strong style="color: #FFFFFF;">+58 424 890 1496</strong> o vía Instagram <strong style="color: #FFFFFF;">@gentlmanpool.pzo</strong>.
+          </p>
+        </div>
+      </div>
+
+      <button type="button" class="btn-gold" id="btn-ok-privacidad" style="width: 100%; margin-top: 18px;">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenedor de Notificaciones Toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Barra de Navegación Inferior Móvil (Páginas Independientes en Celular) -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación Móvil">
+    <button type="button" class="mobile-nav-item active" data-go-page="inicio">
+      <span>🏠</span><small>Inicio</small>
+    </button>
+    <button type="button" class="mobile-nav-item" data-go-page="pool">
+      <span>🎱</span><small>Pool</small>
+    </button>
+    <button type="button" class="mobile-nav-item" data-go-page="comida">
+      <span>🍽️</span><small>Comida</small>
+    </button>
+    <button type="button" class="mobile-nav-item" data-go-page="menu">
+      <span>🍔</span><small>Menú</small>
+    </button>
+  </nav>
+
+  <!-- Scripts de Configuración y Lógica Principal -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
