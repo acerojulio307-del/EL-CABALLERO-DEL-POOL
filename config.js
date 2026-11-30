@@ -1067,6 +1067,29 @@ class CaballeroDatabase {
     return { ok: true, mensaje: "Mesa liberada a disponible (verde).", reserva: lista[idx] };
   }
 
+  async eliminarReserva(reservaId) {
+    if (this.modoSupabase && !String(reservaId).startsWith("res-")) {
+      await this.supabase.from("reservas").delete().eq("id", reservaId);
+    }
+    if (this.storageDisponible) {
+      await this._pullCloudSnapshot();
+    }
+    const lista = JSON.parse(localStorage.getItem(this.STORAGE_KEYS.RESERVAS) || "[]");
+    const filtrada = lista.filter((r) => r.id !== reservaId);
+    localStorage.setItem(this.STORAGE_KEYS.RESERVAS, JSON.stringify(filtrada));
+    await this._emitLocalChange("reservas", "DELETE", { id: reservaId });
+    return true;
+  }
+
+  async vaciarReservas() {
+    if (this.modoSupabase) {
+      await this.supabase.from("reservas").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    }
+    localStorage.setItem(this.STORAGE_KEYS.RESERVAS, JSON.stringify([]));
+    await this._emitLocalChange("reservas", "CLEAR_ALL");
+    return true;
+  }
+
   // ==========================================================================
   // 4. PEDIDOS DE DELIVERY Y RETIRO EN TIEMPO REAL (NOTIFICACIONES AL ADMIN)
   // ==========================================================================
@@ -1185,6 +1208,29 @@ class CaballeroDatabase {
     localStorage.setItem(this.STORAGE_KEYS.PEDIDOS, JSON.stringify(lista));
     await this._emitLocalChange("pedidos_delivery", "UPDATE", lista[idx]);
     return lista[idx];
+  }
+
+  async eliminarPedidoDelivery(pedidoId) {
+    if (this.modoSupabase && !String(pedidoId).startsWith("ped-")) {
+      await this.supabase.from("pedidos_delivery").delete().eq("id", pedidoId);
+    }
+    if (this.storageDisponible) {
+      await this._pullCloudSnapshot();
+    }
+    const lista = JSON.parse(localStorage.getItem(this.STORAGE_KEYS.PEDIDOS) || "[]");
+    const filtrada = lista.filter((p) => p.id !== pedidoId);
+    localStorage.setItem(this.STORAGE_KEYS.PEDIDOS, JSON.stringify(filtrada));
+    await this._emitLocalChange("pedidos_delivery", "DELETE", { id: pedidoId });
+    return true;
+  }
+
+  async vaciarPedidosDelivery() {
+    if (this.modoSupabase) {
+      await this.supabase.from("pedidos_delivery").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    }
+    localStorage.setItem(this.STORAGE_KEYS.PEDIDOS, JSON.stringify([]));
+    await this._emitLocalChange("pedidos_delivery", "CLEAR_ALL");
+    return true;
   }
 
   // ==========================================================================
